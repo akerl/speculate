@@ -1,3 +1,4 @@
+// speculate automates role assumption in AWS
 package main
 
 import (

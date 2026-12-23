@@ -1,3 +1,4 @@
+// Package cmd defines the CLI structure
 package cmd
 
 import (
@@ -39,5 +40,8 @@ var consoleCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(consoleCmd)
 	consoleCmd.Flags().String(
-		"service", "", "Service path to access (defaults to AWS console homepage)")
+		"service",
+		"",
+		"Service path to access (defaults to AWS console homepage)",
+	)
 }

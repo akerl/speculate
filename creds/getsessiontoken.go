@@ -19,7 +19,10 @@ func (c Creds) GetSessionToken(options GetSessionTokenOptions) (Creds, error) {
 	logger.InfoMsg("getting session token")
 	logger.DebugMsgf("getsessiontoken parameters: %+v", options)
 
-	options.Lifetime, err = validateLifetime(options.Lifetime, SessionTokenLifetimeLimits)
+	options.Lifetime, err = validateLifetime(
+		options.Lifetime,
+		SessionTokenLifetimeLimits,
+	)
 	if err != nil {
 		return Creds{}, err
 	}

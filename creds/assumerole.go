@@ -1,6 +1,8 @@
+// Package creds defines the credential structure
 package creds
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/aws/aws-sdk-go/service/sts"
@@ -19,6 +21,8 @@ type AssumeRoleOptions struct {
 }
 
 // AssumeRole executes an AWS role assumption
+//
+//revive:disable-next-line:cognitive-complexity
 func (c Creds) AssumeRole(options AssumeRoleOptions) (Creds, error) {
 	logger.InfoMsg("assuming role")
 	logger.DebugMsgf("assumerole parameters: %+v", options)
@@ -89,7 +93,7 @@ func (c Creds) assumeRolePreflight(options *AssumeRoleOptions) error {
 	var err error
 
 	if options.RoleName == "" {
-		return fmt.Errorf("role name cannot be empty")
+		return errors.New("role name cannot be empty")
 	}
 
 	if options.AccountID == "" {
@@ -106,6 +110,7 @@ func (c Creds) assumeRolePreflight(options *AssumeRoleOptions) error {
 		}
 	}
 
-	options.Lifetime, err = validateLifetime(options.Lifetime, AssumeRoleLifetimeLimits)
+	options.Lifetime, err = validateLifetime(
+		options.Lifetime, AssumeRoleLifetimeLimits)
 	return err
 }

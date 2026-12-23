@@ -2,6 +2,7 @@ package creds
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"os"
 	"regexp"
@@ -25,8 +26,10 @@ type WritableMfaPrompt interface {
 	RetryText(string) string
 }
 
-// revive:disable-next-line:flag-parameter
-func (c Creds) handleMfa(useMfa bool, mfaCode string, mfaPrompt MfaPrompt) (string, string, error) {
+//revive:disable-next-line:flag-parameter
+//revive:disable-next-line:line-length-limit
+//revive:disable-next-line:cognitive-complexity
+func (c Creds) handleMfa(useMfa bool, mfaCode string, mfaPrompt MfaPrompt) (code string, serial string, err error) {
 	logger.InfoMsg("handling mfa options")
 
 	if !useMfa && mfaCode == "" {
@@ -94,7 +97,7 @@ func validateMfa(code string) error {
 	if mfaCodeRegex.MatchString(code) {
 		return nil
 	}
-	return fmt.Errorf("provided mfa code does not match the necessary format")
+	return errors.New("provided mfa code does not match the necessary format")
 }
 
 // MultiMfaPrompt allows a slice of sequential backends to check for Mfa
@@ -112,7 +115,7 @@ func (m *MultiMfaPrompt) Prompt(arn string) (string, error) {
 		}
 		logger.InfoMsgf("failed backend lookup %d with %s", index, err)
 	}
-	return "", fmt.Errorf("all backends failed to return mfa code")
+	return "", errors.New("all backends failed to return mfa code")
 }
 
 // Store attempts to store the Mfa in a backend
@@ -120,7 +123,7 @@ func (m *MultiMfaPrompt) Store(arn, seed string) error {
 	logger.InfoMsgf("attempting to store %s in multi mfa object", arn)
 	writer := m.getWriter()
 	if writer == nil {
-		return fmt.Errorf("no writable mfa backends found")
+		return errors.New("no writable mfa backends found")
 	}
 	return writer.Store(arn, seed)
 }

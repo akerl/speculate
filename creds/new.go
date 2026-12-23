@@ -17,7 +17,8 @@ func New(argCreds map[string]string) (Creds, error) {
 	for _, key := range required {
 		elem, ok := argCreds[key]
 		if !ok || elem == "" {
-			return Creds{}, fmt.Errorf("missing required key for Creds: %s", key)
+			errMsg := fmt.Errorf("missing required key for Creds: %s", key)
+			return Creds{}, errMsg
 		}
 	}
 	c := Creds{
@@ -29,10 +30,11 @@ func New(argCreds map[string]string) (Creds, error) {
 	return c, nil
 }
 
-// NewFromStsSdk initializes a credential object from an AWS SDK Credentials object
+// NewFromStsSdk initializes a creds object from an AWS SDK Credentials object
 func NewFromStsSdk(stsCreds *sts.Credentials) (Creds, error) {
 	logger.InfoMsg("creating new creds from SDK")
 	return New(map[string]string{
+		//revive:disable-next-line:add-constant
 		"AccessKey":    *stsCreds.AccessKeyId,
 		"SecretKey":    *stsCreds.SecretAccessKey,
 		"SessionToken": *stsCreds.SessionToken,

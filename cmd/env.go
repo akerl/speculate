@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/akerl/speculate/v2/creds"
@@ -8,9 +9,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// revive:disable-next-line:cognitive-complexity
 // revive:disable-next-line:cyclomatic
 func envRunner(cmd *cobra.Command, args []string) error {
-	var err error
 	c := creds.Creds{}
 	flags := cmd.Flags()
 
@@ -47,13 +48,13 @@ func envRunner(cmd *cobra.Command, args []string) error {
 	switch len(args) {
 	case 0:
 		if accountID != "" {
-			return fmt.Errorf("accountID is invalid for session tokens")
+			return errors.New("accountID is invalid for session tokens")
 		}
 		if session != "" {
-			return fmt.Errorf("session is invalid for session tokens")
+			return errors.New("session is invalid for session tokens")
 		}
 		if policy != "" {
-			return fmt.Errorf("policy is invalid for session tokens")
+			return errors.New("policy is invalid for session tokens")
 		}
 		c, err = c.GetSessionToken(creds.GetSessionTokenOptions{
 			Lifetime: lifetime,
@@ -71,7 +72,7 @@ func envRunner(cmd *cobra.Command, args []string) error {
 			MfaCode:     mfaCode,
 		})
 	default:
-		return fmt.Errorf("too many args provided. Check --help for more info")
+		return errors.New("too many args provided. Check --help for more info")
 	}
 
 	if err != nil {
@@ -85,7 +86,8 @@ func envRunner(cmd *cobra.Command, args []string) error {
 }
 
 var envCmd = &cobra.Command{
-	Use:   "env [ROLENAME]",
+	Use: "env [ROLENAME]",
+	//revive:disable-next-line:line-length-limit
 	Short: "Generate temporary credentials by assuming a role or requesting a session token",
 	RunE:  envRunner,
 }

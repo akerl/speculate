@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"os"
 	"runtime"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/aws/aws-sdk-go/aws/credentials"
@@ -60,10 +60,11 @@ func (c Creds) ToMap() map[string]string {
 // ToSdk returns an AWS SDK Credentials object
 func (c *Creds) ToSdk() *credentials.Credentials {
 	logger.InfoMsg("converting credentials to sdk")
-	return credentials.NewStaticCredentials(c.AccessKey, c.SecretKey, c.SessionToken)
+	return credentials.NewStaticCredentials(
+		c.AccessKey, c.SecretKey, c.SessionToken)
 }
 
-// ToEnvVars returns environment variables suitable for evaling on the current platform
+// ToEnvVars returns env vars suitable for evaling on the current platform
 func (c Creds) ToEnvVars() []string {
 	if runtime.GOOS == "windows" {
 		return c.ToWindowsEnvVars()
@@ -71,19 +72,19 @@ func (c Creds) ToEnvVars() []string {
 	return c.ToLinuxEnvVars()
 }
 
-// ToLinuxEnvVars returns environment variables suitable for eval-ing into the POSIX shell
+// ToLinuxEnvVars returns env vars suitable for eval-ing into the POSIX shell
 func (c Creds) ToLinuxEnvVars() []string {
 	logger.InfoMsg("converting credentials to linux env vars")
 	return c.sprintf("export %s=%s")
 }
 
-// ToWindowsEnvVars returns environment variables suitable for eval-ing into Windows Powershell
+// ToWindowsEnvVars returns env vars suitable for eval-ing into Powershell
 func (c Creds) ToWindowsEnvVars() []string {
 	logger.InfoMsg("converting credentials to windows env vars")
 	return c.sprintf("$env:%s = \"%s\"")
 }
 
-// ToEnviron returns a golang os.Environ object built from the current env plus these credentials
+// ToEnviron returns an os.Environ object from the current env and these creds
 func (c Creds) ToEnviron() []string {
 	logger.InfoMsg("converting credentials to golang-style Environ")
 	env := os.Environ()
@@ -104,7 +105,7 @@ func (c Creds) sprintf(fmtStr string) []string {
 			res = append(res, fmt.Sprintf(fmtStr, k, v))
 		}
 	}
-	sort.Strings(res)
+	slices.Sort(res)
 	return res
 }
 
@@ -132,10 +133,10 @@ func (c Creds) toConsoleToken() (string, error) {
 		return "", err
 	}
 	baseURL := fmt.Sprintf(consoleTokenURL, namespace)
-	url := strings.Join([]string{baseURL, "/federation", argString}, "")
+	fullURL := strings.Join([]string{baseURL, "/federation", argString}, "")
 
 	logger.InfoMsg("making console token http request")
-	resp, err := http.Get(url)
+	resp, err := http.Get(fullURL)
 
 	if err != nil {
 		return "", err
@@ -178,7 +179,8 @@ func (c Creds) ToCustomConsoleURL(dest string) (string, error) {
 	baseURL := fmt.Sprintf(consoleTokenURL, namespace)
 	var targetURL string
 	if c.Region != "" {
-		targetURL = fmt.Sprintf("https://%s.console.%s.com/%s", c.Region, namespace, dest)
+		targetURL = fmt.Sprintf(
+			"https://%s.console.%s.com/%s", c.Region, namespace, dest)
 	} else {
 		targetURL = fmt.Sprintf("https://console.%s.com/%s", namespace, dest)
 	}
@@ -205,6 +207,6 @@ func (c Creds) ToSignoutURL() (string, error) {
 		return "", err
 	}
 	baseURL := fmt.Sprintf(consoleTokenURL, namespace)
-	url := strings.Join([]string{baseURL, "/oauth?Action=logout"}, "")
-	return url, nil
+	fullURL := strings.Join([]string{baseURL, "/oauth?Action=logout"}, "")
+	return fullURL, nil
 }

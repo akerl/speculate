@@ -12,11 +12,19 @@ type LifetimeLimits struct {
 
 // SessionTokenLifetimeLimits describes the min, max, and default lifespan for
 // the sts:GetSessionToken call
-var SessionTokenLifetimeLimits = LifetimeLimits{Min: 900, Max: 3600 * 36, Default: 3600}
+var SessionTokenLifetimeLimits = LifetimeLimits{
+	Min:     900,
+	Max:     3600 * 36,
+	Default: 3600,
+}
 
 // AssumeRoleLifetimeLimits describes the min, max, and default lifespan for
 // the sts:AssumeRole call
-var AssumeRoleLifetimeLimits = LifetimeLimits{Min: 900, Max: 3600 * 12, Default: 3600}
+var AssumeRoleLifetimeLimits = LifetimeLimits{
+	Min:     900,
+	Max:     3600 * 12,
+	Default: 3600,
+}
 
 func validateLifetime(l int64, limits LifetimeLimits) (int64, error) {
 	lifetime := l

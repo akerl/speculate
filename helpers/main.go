@@ -1,3 +1,4 @@
+// Package helpers provides conveniene methods for speculate
 package helpers
 
 import (

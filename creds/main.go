@@ -1,6 +1,7 @@
 package creds
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -39,7 +40,8 @@ var namespaces = map[string]string{
 }
 
 func addUserAgentHandler(sess *session.Session, item UserAgentItem) {
-	h := request.MakeAddToUserAgentHandler(item.Name, item.Version, item.Extra...)
+	h := request.MakeAddToUserAgentHandler(
+		item.Name, item.Version, item.Extra...)
 	sess.Handlers.Build.PushBack(h)
 }
 
@@ -78,11 +80,11 @@ func (c Creds) Session() (*session.Session, error) {
 // Client returns an AWS STS client for these creds
 func (c Creds) Client() (*sts.STS, error) {
 	logger.InfoMsg("creating new STS client")
-	session, err := c.Session()
+	s, err := c.Session()
 	if err != nil {
 		return nil, err
 	}
-	return sts.New(session), nil
+	return sts.New(s), nil
 }
 
 func (c Creds) identity() (*sts.GetCallerIdentityOutput, error) {
@@ -93,7 +95,8 @@ func (c Creds) identity() (*sts.GetCallerIdentityOutput, error) {
 	logger.InfoMsg("looking up identity")
 	res, err := client.GetCallerIdentity(&sts.GetCallerIdentityInput{})
 	if err != nil {
-		return nil, fmt.Errorf(
+		return nil, errors.New(
+			//revive:disable-next-line:line-length-limit
 			"looking up credential failed. this occurs if your AWS keys are invalid or disabled",
 		)
 	}
@@ -144,7 +147,8 @@ func (c Creds) MfaArn() (string, error) {
 		return "", err
 	}
 	if !strings.Contains(*identity.Arn, ":user/") {
-		return "", fmt.Errorf("failed to parse MFA ARN for non-user: %s", *identity.Arn)
+		return "", fmt.Errorf(
+			"failed to parse MFA ARN for non-user: %s", *identity.Arn)
 	}
 	mfaArn := strings.Replace(*identity.Arn, ":user/", ":mfa/", 1)
 	logger.InfoMsgf("found mfa arn: %s", mfaArn)
